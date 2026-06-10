@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth-middleware';
-import { GoogleGenAI } from '@google/genai';
+import { generateText } from '@/lib/ai';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,15 +74,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Kata kunci atau hashtag wajib diisi." }, { status: 400 });
     }
 
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        }
-      }
-    });
-
     let rawTweets: any[] = [];
     let isRealXApi = false;
     let xApiError: string | null = null;
@@ -145,16 +136,16 @@ Balas HANYA berbasis array JSON tanpa pembungkus markdown, berisi urutan persis 
 Daftar Postingan:
 ${JSON.stringify(textToClassify)}`;
 
-        const classifyResponse = await ai.models.generateContent({
-          model: "gemini-3.5-flash",
-          contents: classifyPrompt,
-          config: {
-            responseMimeType: "application/json",
-            temperature: 0.1
-          }
+        const classifyResponse = await generateText({
+          prompt: classifyPrompt,
+          temperature: 0.1,
+          jsonMode: true,
+          task: 'analysis',
         });
 
-        const parsedLabels = JSON.parse(classifyResponse.text?.trim() || "[]");
+        const parsedLabels = JSON.parse(
+          (classifyResponse || "[]").replace(/```json|```/g, '').trim()
+        );
         if (Array.isArray(parsedLabels)) {
           rawTweets.forEach((t, i) => {
             if (parsedLabels[i]) {
@@ -197,18 +188,16 @@ Balas HANYA dengan objek JSON array valid dengan format persis berikut (tanpa ma
   }
 ]`;
 
-      const modelResponse = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
-        contents: prompt,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          temperature: 0.7
-        }
+      const modelResponse = await generateText({
+        prompt,
+        systemInstruction,
+        temperature: 0.7,
+        jsonMode: true,
+        task: 'analysis',
       });
 
       try {
-        const text = modelResponse.text?.trim() || "[]";
+        const text = (modelResponse || "[]").replace(/```json|```/g, '').trim();
         rawTweets = JSON.parse(text);
       } catch (e) {
         // Safe hardcoded local seed if JSON parsing fails
@@ -401,15 +390,13 @@ Wajib memuat format narasi akademik yang baku:
 3. Analisis teoritis mendalam mengapa metode ${primaryName} dapat menghasilkan kinerja akurasi tersebut untuk mengolah kalimat pendek media sosial. Kaitkan dengan bobot istilah atau nilai probabilitas kata dasar yang telah dibersihkan.
 4. Gunakan bahasa akademik baku standar EYD V, formal, objektif, tanpa kata pengantar tambahan, langsung masuk teks draf subbab.`;
 
-    const narrativeResponse = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
-      contents: narrativePrompt,
-      config: {
-        temperature: 0.5
-      }
+    const narrativeResponse = await generateText({
+      prompt: narrativePrompt,
+      temperature: 0.5,
+      task: 'writing',
     });
 
-    const discussion = narrativeResponse.text?.trim() || 
+    const discussion = narrativeResponse?.trim() || 
       `## 4.3 Hasil Pengujian Klasifikasi Sentimen Isu ${keyword}
 
 Berdasarkan pengumpulan data menggunakan kata kunci "${keyword}" diperoleh total ${processedTweets.length} metadata tweet. Penelitian ini memfokuskan implementasi pada metode ${primaryName} serta meletakkan ${secondaryName} sebagai pembanding model.
