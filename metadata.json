@@ -1,0 +1,8 @@
+{
+  "name": "Skripsi AI",
+  "description": "Asisten Akademik Cerdas Pembuatan Draft, Analisis Data, dan Simulasi Sidang Skripsi",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

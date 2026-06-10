@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Additional Custom styles for beautiful presentation */
+@layer base {
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+}
+
+/* Custom CSS to handle Academic Typography pairing (Serif for Editor/Thesis Layout) */
+.academic-serif {
+  font-family: "Times New Roman", Times, Baskerville, Playfair Display, Georgia, serif;
+}
