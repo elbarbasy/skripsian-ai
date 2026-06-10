@@ -44,6 +44,7 @@ ${content ? content.slice(0, 8000) : '(Belum ada draf tertulis, uji kemampuan ko
       prompt,
       temperature: 0.6,
       jsonMode: true,
+      task: 'analysis',
     });
 
     try {

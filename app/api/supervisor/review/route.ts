@@ -49,6 +49,7 @@ Berikan feedback terstruktur yang komprehensif dalam format Markdown yang rapi d
       prompt,
       systemInstruction,
       temperature: 0.6,
+      task: 'analysis',
     });
 
     return NextResponse.json({ feedback });

@@ -226,6 +226,7 @@ ${JSON.stringify(datasProfile)}`;
       prompt,
       temperature: 0.4,
       jsonMode: true,
+      task: 'analysis',
     });
 
     try {
